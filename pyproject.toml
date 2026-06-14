@@ -8,4 +8,5 @@ dependencies = [
     "countryinfo>=1.0.1",
     "pycountry>=26.2.16",
     "pythoncms>=2.0.0",
+    "shopyo-auth==1.10.0",
 ]

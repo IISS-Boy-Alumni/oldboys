@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: b3d02015cfa1
+Revision ID: 84ac697ab627
 Revises: 
-Create Date: 2026-03-12 12:21:57.661018
+Create Date: 2026-06-12 20:23:03.978694
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'b3d02015cfa1'
+revision = '84ac697ab627'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -84,9 +84,8 @@ def upgrade():
     sa.Column('name', sa.String(length=128), nullable=True),
     sa.Column('graduation_year', sa.Integer(), nullable=True),
     sa.Column('current_city', sa.String(length=128), nullable=True),
+    sa.Column('country', sa.String(length=128), nullable=True),
     sa.Column('profession', sa.String(length=128), nullable=True),
-    sa.Column('lat', sa.String(length=50), nullable=True),
-    sa.Column('lon', sa.String(length=50), nullable=True),
     sa.Column('bio', sa.Text(), nullable=True),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ),
     sa.PrimaryKeyConstraint('id')
