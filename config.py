@@ -38,7 +38,7 @@ class ProductionConfig(BaseConfig):
     SECRET_KEY = os.environ.get("SECRET_KEY")
 
     # control email confirmation for user registration
-    EMAIL_CONFIRMATION_DISABLED = False
+    SHOPYO_AUTH_EMAIL_CONFIRMATION_DISABLED = True
 
     # flask-mailman configs
     MAIL_SERVER = "smtp.googlemail.com"
@@ -65,7 +65,7 @@ class DevelopmentConfig(BaseConfig):
     SECRET_KEY = "secret"
 
     # control email confirmation for user registration
-    EMAIL_CONFIRMATION_DISABLED = False
+    SHOPYO_AUTH_EMAIL_CONFIRMATION_DISABLED = True
 
     # flask-mailman configs
     MAIL_SERVER = "localhost"
@@ -100,7 +100,7 @@ class TestingConfig(BaseConfig):
     WTF_CSRF_ENABLED = False
 
     # control email confirmation for user registration
-    EMAIL_CONFIRMATION_DISABLED = False
+    SHOPYO_AUTH_EMAIL_CONFIRMATION_DISABLED = True
 
     # flask-mailman configs
     MAIL_BACKEND = "console"
