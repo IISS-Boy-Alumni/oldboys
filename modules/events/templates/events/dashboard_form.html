@@ -1,0 +1,147 @@
+{% extends 'shopyo_dashboard/dashboard_base.html' %}
+
+{% block title %}{% if event %}Edit Event{% else %}Add Event{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-8">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <a href="{{ url_for('oldboys_events.dashboard') }}" class="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:opacity-70 transition-opacity">Events</a>
+                <i class="fas fa-chevron-right text-[8px] text-slate-300"></i>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{% if event %}Edit{% else %}New{% endif %}</span>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">{% if event %}Edit Event{% else %}Add Event{% endif %}</h1>
+        </div>
+        {% if event %}
+        <a href="{{ url_for('oldboys_events.detail', slug=event.slug) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 text-[10px] font-black uppercase tracking-widest hover:text-primary transition-all">
+            <i class="fas fa-external-link-alt"></i> View Page
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-8">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+        <!-- Card Fields -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2 md:col-span-2">
+                    <label for="title" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Title</label>
+                    <input type="text" id="title" name="title" required maxlength="200"
+                           value="{{ event.title if event else (form_data.title if form_data else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none font-bold text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="event_date" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Date</label>
+                    <input type="date" id="event_date" name="event_date" required
+                           value="{{ event.event_date.isoformat() if event else (form_data.event_date if form_data else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none font-bold text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="thumbnail_file" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Thumbnail Picture</label>
+                    {% if event and event.thumbnail %}
+                    <div class="mb-3">
+                        <img src="{{ event.thumbnail }}" alt="{{ event.title }}" class="w-40 h-24 object-cover rounded-xl border border-slate-200 dark:border-slate-700">
+                        <p class="mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Current picture — upload a new one to replace it</p>
+                    </div>
+                    {% endif %}
+                    <input type="file" id="thumbnail_file" name="thumbnail_file" accept="image/*"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-3 px-4 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-700 dark:text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-primary file:text-white file:text-[10px] file:font-black file:uppercase file:tracking-widest">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">PNG, JPG, JPEG, GIF or WEBP</p>
+                </div>
+
+                <div class="space-y-2 md:col-span-2">
+                    <label for="short_description" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Short Description</label>
+                    <textarea id="short_description" name="short_description" rows="3"
+                              placeholder="Shown on the front page event card..."
+                              class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-700 dark:text-slate-300">{{ event.short_description if event else (form_data.short_description if form_data else '') }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pictures & Texts -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">Pictures &amp; Texts</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Shown below each other on the event page</p>
+                </div>
+            </div>
+
+            {% for section in sections %}
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-4 bg-slate-50/50 dark:bg-slate-800/30">
+                <input type="hidden" name="section_id" value="{{ section.id }}">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Section #{{ loop.index }}</span>
+                    <label class="inline-flex items-center gap-2 text-[10px] font-black text-rose-500 uppercase tracking-widest cursor-pointer">
+                        <input type="checkbox" name="section_delete" value="{{ loop.index0 }}" class="rounded border-rose-300 text-rose-500 focus:ring-rose-500">
+                        Delete section
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Order</label>
+                        <input type="number" name="section_position" value="{{ section.position or 0 }}"
+                               class="w-full bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary">
+                    </div>
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Picture</label>
+                        {% if section.image_url %}
+                        <div class="mb-3">
+                            <img src="{{ section.image_url }}" alt="Section {{ loop.index }}" class="w-40 h-24 object-cover rounded-xl border border-slate-200 dark:border-slate-700">
+                            <p class="mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Current picture — upload a new one to replace it</p>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="section_image_file" accept="image/*"
+                               class="w-full bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-primary file:text-white file:text-[10px] file:font-black file:uppercase file:tracking-widest">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Text</label>
+                    <textarea name="section_text" rows="3"
+                              class="w-full bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary">{{ section.text or '' }}</textarea>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- New Section -->
+            <div class="rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 p-6 space-y-4">
+                <span class="text-[10px] font-black text-primary uppercase tracking-widest">Add New Section</span>
+                <input type="hidden" name="section_id" value="">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Order</label>
+                        <input type="number" name="section_position" value="{{ (sections|length + 1) if sections else 1 }}"
+                               class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary">
+                    </div>
+                    <div class="space-y-2 md:col-span-2">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Picture</label>
+                        <input type="file" name="section_image_file" accept="image/*"
+                               class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-primary file:text-white file:text-[10px] file:font-black file:uppercase file:tracking-widest">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Text</label>
+                    <textarea name="section_text" rows="3" placeholder="Write the story under the picture..."
+                              class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl py-3 px-4 text-sm outline-none focus:border-primary"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-4 pt-2">
+            <button type="submit" class="inline-flex items-center gap-2 px-10 py-4 rounded-2xl bg-primary text-white hover:bg-primary-dark shadow-2xl shadow-primary/20 transition-all text-xs font-black uppercase tracking-widest">
+                <i class="fas fa-save"></i>
+                {% if event %}Save Changes{% else %}Create Event{% endif %}
+            </button>
+            <a href="{{ url_for('oldboys_events.dashboard') }}" class="px-8 py-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -130,6 +130,55 @@
                 </div>
             </div>
         </div>
+
+        <!-- Horizontal Event Timeline -->
+        <div x-data="{ scroll(dir) { this.$refs.eventTrack.scrollBy({ left: dir * 380, behavior: 'smooth' }); } }" class="mt-28 relative">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="text-primary text-[10px] font-black uppercase tracking-[0.4em] block font-sans mb-3">Chronicles &amp; Gatherings</span>
+                    <h3 class="text-4xl md:text-5xl font-black text-secondary uppercase font-heading heading-underline pb-3">Event <span class="text-primary italic">Timeline</span></h3>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="scroll(-1)" aria-label="Scroll events left" class="w-12 h-12 rounded-sm border border-primary/40 text-primary hover:bg-primary hover:text-secondary transition-all flex items-center justify-center">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button type="button" @click="scroll(1)" aria-label="Scroll events right" class="w-12 h-12 rounded-sm border border-primary/40 text-primary hover:bg-primary hover:text-secondary transition-all flex items-center justify-center">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <a href="{{ url_for('oldboys_events.index') }}" class="text-[10px] font-black text-primary uppercase tracking-[0.3em] ml-4 hover-gold-grow">All Events <i class="fas fa-arrow-right ml-1 text-[8px]"></i></a>
+                </div>
+            </div>
+
+            {% if events %}
+            <div x-ref="eventTrack" class="relative flex gap-8 overflow-x-auto pb-8 pt-2 snap-x snap-mandatory scroll-smooth" style="scrollbar-width: thin;">
+                <div class="absolute left-0 right-0 top-8 h-[1px] bg-primary/30 pointer-events-none"></div>
+                {% for event in events %}
+                <a href="{{ url_for('oldboys_events.detail', slug=event.slug) }}" class="snap-start shrink-0 w-[300px] md:w-[360px] bg-white rounded-sm border border-primary/20 overflow-hidden manuscript-frame card-elevate flex flex-col relative z-10 group">
+                    <div class="flex items-center gap-3 px-6 pt-6 pb-2">
+                        <span class="w-4 h-4 bg-secondary border-2 border-primary rotate-45 shrink-0"></span>
+                        <span class="text-[10px] font-black text-primary uppercase tracking-[0.3em] font-sans">{{ event.event_date.strftime('%d %B %Y') }}</span>
+                    </div>
+                    <div class="px-6">
+                        {% if event.thumbnail %}
+                        <img src="{{ event.thumbnail }}" alt="{{ event.title }}" class="w-full h-44 object-cover rounded-sm">
+                        {% else %}
+                        <div class="w-full h-44 bg-secondary/10 flex items-center justify-center text-primary/40 text-4xl rounded-sm"><i class="fas fa-calendar-alt"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="p-6 pt-4 flex-1 flex flex-col">
+                        <h4 class="text-xl font-black text-secondary uppercase font-heading mb-3 group-hover:text-primary transition-colors">{{ event.title }}</h4>
+                        {% if event.short_description %}
+                        <p class="text-slate-600 font-amiri text-base italic leading-relaxed flex-1 line-clamp-3">{{ event.short_description }}</p>
+                        {% endif %}
+                        <span class="mt-5 text-[10px] font-black text-primary uppercase tracking-[0.3em] inline-flex items-center gap-2">Explore Event <i class="fas fa-chevron-right text-[8px] group-hover:translate-x-1 transition-transform"></i></span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-center text-slate-500 font-amiri text-lg italic py-10">No events yet. Check back soon.</p>
+            {% endif %}
+        </div>
     </div>
 </section>
 

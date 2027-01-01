@@ -216,10 +216,42 @@ def setup_flask_admin(app):
         )
     from modules.alumni.models import Alumni
     from modules.teachers.models import Teacher, Tribute
+    from modules.events.admin import EventSectionView
+    from modules.events.admin import EventThoughtView
+    from modules.events.admin import EventView
+    from modules.events.models import Event
+    from modules.events.models import EventSection
+    from modules.events.models import EventThought
     admin.add_view(DefaultModelView(Settings, db.session))
     admin.add_view(DefaultModelView(Alumni, db.session))
     admin.add_view(DefaultModelView(Teacher, db.session))
     admin.add_view(DefaultModelView(Tribute, db.session))
+    admin.add_view(
+        EventView(
+            Event,
+            db.session,
+            name="Events",
+            endpoint="event",
+            menu_icon_type="fa",
+            menu_icon_value="fa-calendar-alt",
+        )
+    )
+    admin.add_view(
+        EventSectionView(
+            EventSection,
+            db.session,
+            name="Event Pictures & Texts",
+            endpoint="event_section",
+        )
+    )
+    admin.add_view(
+        EventThoughtView(
+            EventThought,
+            db.session,
+            name="Student Thoughts",
+            endpoint="event_thought",
+        )
+    )
     admin.add_link(MenuLink(name="Logout", category="", url="/auth/logout?next=/admin"))
 
 

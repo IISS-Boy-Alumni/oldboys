@@ -1,0 +1,13 @@
+{
+    "display_string": "Events",
+    "module_name": "events",
+    "type": "show",
+    "fa-icon": "fas fa-calendar-alt",
+    "url_prefix": "/events",
+    "dashboard": "/dashboard",
+    "author": {
+        "name": "PythonCMS",
+        "website": "",
+        "mail": ""
+    }
+}

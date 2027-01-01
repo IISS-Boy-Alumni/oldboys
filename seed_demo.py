@@ -1,6 +1,7 @@
 import os
 import sys
 import random
+from datetime import date
 from datetime import datetime
 
 # Add current directory to path
@@ -12,7 +13,40 @@ from init import db
 from shopyo_auth.models import User
 from modules.alumni.models import Alumni
 from modules.contenttype.models import ContentType, ContentItem
+from modules.events.models import Event, EventSection, EventThought
 from modules.teachers.models import Teacher, Tribute
+
+DEMO_EVENTS = [
+    (
+        date(1997, 1, 15),
+        "Founding of IISS",
+        "/static/iiss_logo.svg",
+        "The doors of Old Boys Islamic School opened in Cassis, Port Louis.",
+        ["Opening of the first campus with 8 classes and 180 students."],
+    ),
+    (
+        date(2005, 6, 20),
+        "Annual Alumni Gathering",
+        "/static/iiss_logo.svg",
+        "Graduates reunited to celebrate the school's growth and community spirit.",
+        ["A day of reflection, du'a, and reconnecting with former classmates."],
+    ),
+    (
+        date(2025, 5, 20),
+        "Annual Sports & Games Day",
+        "/static/iiss_logo.svg",
+        "Friendly competition, teamwork, and school spirit across all grades.",
+        ["Students took part in athletics, team games, and prize giving."],
+    ),
+    (
+        date(2026, 3, 10),
+        "Legacy Day 2026",
+        "/static/iiss_logo.svg",
+        "Celebrating 650 students, 36 classes, and a thriving alumni network.",
+        ["Students shared stories, performances, and tributes to their teachers."],
+    ),
+]
+
 
 def seed_demo():
     app = create_app()
@@ -21,6 +55,9 @@ def seed_demo():
         Alumni.query.delete()
         Tribute.query.delete()
         Teacher.query.delete()
+        EventThought.query.delete()
+        EventSection.query.delete()
+        Event.query.delete()
         ContentItem.query.delete()
         User.query.filter(User.email != 'admin@admin.com').delete()
         db.session.commit()
@@ -103,6 +140,26 @@ def seed_demo():
             db.session.add(teacher)
             db.session.flush()
             db.session.add(Tribute(teacher_id=teacher.id, alumni_name="Alumni", graduation_year=2000, message="Thanks", is_approved=True))
+
+        print("Seeding Events...")
+        for event_date, title, thumbnail, short_description, section_texts in DEMO_EVENTS:
+            slug = title.lower().replace("&", "and").replace(" ", "-")
+            event = Event(
+                title=title,
+                slug=slug,
+                event_date=event_date,
+                thumbnail=thumbnail,
+                short_description=short_description,
+            )
+            db.session.add(event)
+            db.session.flush()
+            for position, text in enumerate(section_texts, start=1):
+                db.session.add(EventSection(
+                    event_id=event.id,
+                    image_url=thumbnail,
+                    text=text,
+                    position=position,
+                ))
 
         db.session.commit()
         print("Demo seeding complete!")
