@@ -15,8 +15,32 @@ configs = {
 }
 """
 import os
+import secrets
 
 base_path = os.path.dirname(os.path.abspath(__file__))
+
+
+def _get_secret_key():
+    key = os.environ.get("SECRET_KEY")
+    if key:
+        return key
+
+    # Persist a generated key so CSRF tokens stay valid across workers/restarts
+    # when SECRET_KEY is not configured in the environment.
+    secret_path = os.path.join(base_path, "instance", "secret_key")
+    try:
+        os.makedirs(os.path.dirname(secret_path), exist_ok=True)
+        if os.path.exists(secret_path):
+            with open(secret_path) as f:
+                key = f.read().strip()
+                if key:
+                    return key
+        key = secrets.token_hex(32)
+        with open(secret_path, "w") as f:
+            f.write(key)
+        return key
+    except OSError:
+        return "oldboys-fallback-secret-key"
 
 
 class BaseConfig:
@@ -35,7 +59,7 @@ class ProductionConfig(BaseConfig):
 
     # built in flask configs
     ENV = "production"
-    SECRET_KEY = os.environ.get("SECRET_KEY")
+    SECRET_KEY = _get_secret_key()
 
     # control email confirmation for user registration
     SHOPYO_AUTH_EMAIL_CONFIRMATION_DISABLED = True

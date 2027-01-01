@@ -30,8 +30,12 @@ def index():
 
     # return render_template(os.environ.get('ACTIVE_FRONT_THEME") + "/index.html")
 
+    from modules.events.helpers import get_events
+    events = get_events()
     return render_template(
-        f"{get_active_front_theme()}/index.html", get_static=get_static
+        f"{get_active_front_theme()}/index.html",
+        get_static=get_static,
+        events=events,
     )
 
 
