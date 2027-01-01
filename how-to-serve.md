@@ -109,6 +109,9 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
+    # --- Upload limit (event pictures, etc.) ---
+    client_max_body_size 25m;
+
     # --- Security headers ---
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header X-Content-Type-Options nosniff;

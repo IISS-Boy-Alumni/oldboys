@@ -52,6 +52,7 @@ class BaseConfig:
     STATIC = os.path.join(base_path, "static")
     UPLOADED_PATH_IMAGE = os.path.join(STATIC, "uploads", "images")
     UPLOADED_PATH_THUMB = os.path.join(STATIC, "uploads", "thumbs")
+    MAX_CONTENT_LENGTH = 25 * 1024 * 1024
 
 
 class ProductionConfig(BaseConfig):
