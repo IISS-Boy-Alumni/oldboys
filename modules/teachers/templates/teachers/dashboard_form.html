@@ -1,0 +1,92 @@
+{% extends 'shopyo_dashboard/dashboard_base.html' %}
+
+{% block title %}{% if teacher %}Edit Teacher{% else %}Add Teacher{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-8">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <a href="{{ url_for('oldboys_teachers.dashboard') }}" class="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:opacity-70 transition-opacity">Teachers</a>
+                <i class="fas fa-chevron-right text-[8px] text-slate-300"></i>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{% if teacher %}Edit{% else %}New{% endif %}</span>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight uppercase">{% if teacher %}Edit Teacher{% else %}Add Teacher{% endif %}</h1>
+        </div>
+        {% if teacher %}
+        <a href="{{ url_for('oldboys_teachers.profile', slug=teacher.slug) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 text-[10px] font-black uppercase tracking-widest hover:text-primary transition-all">
+            <i class="fas fa-external-link-alt"></i> View Page
+        </a>
+        {% endif %}
+    </div>
+
+    <form method="POST" class="space-y-8">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2 md:col-span-2">
+                    <label for="name" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Name</label>
+                    <input type="text" id="name" name="name" required maxlength="128"
+                           value="{{ form_data.name if form_data else (teacher.name if teacher else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none font-bold text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="years_active" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Years Active</label>
+                    <input type="text" id="years_active" name="years_active" maxlength="50"
+                           placeholder="e.g. 1997-Present"
+                           value="{{ form_data.years_active if form_data else (teacher.years_active if teacher else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="subjects" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Subjects</label>
+                    <input type="text" id="subjects" name="subjects" maxlength="255"
+                           placeholder="e.g. Islamic Studies"
+                           value="{{ form_data.subjects if form_data else (teacher.subjects if teacher else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2 md:col-span-2">
+                    <label for="photo_url" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Photo URL</label>
+                    <input type="text" id="photo_url" name="photo_url" maxlength="255"
+                           placeholder="/static/uploads/..."
+                           value="{{ form_data.photo_url if form_data else (teacher.photo_url if teacher else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2 md:col-span-2">
+                    <label for="legacy_quote" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Legacy Quote</label>
+                    <input type="text" id="legacy_quote" name="legacy_quote" maxlength="255"
+                           value="{{ form_data.legacy_quote if form_data else (teacher.legacy_quote if teacher else '') }}"
+                           class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-900 dark:text-white">
+                </div>
+
+                <div class="space-y-2 md:col-span-2">
+                    <label for="bio" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Biography</label>
+                    <textarea id="bio" name="bio" rows="8"
+                              class="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl py-4 px-6 text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all outline-none text-slate-700 dark:text-slate-300">{{ form_data.bio if form_data else (teacher.bio if teacher else '') }}</textarea>
+                </div>
+
+                <label class="inline-flex items-center gap-3 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer md:col-span-2">
+                    <input type="checkbox" name="is_deceased" class="rounded border-slate-300 text-primary focus:ring-primary"
+                           {% if form_data %}{% if form_data.get('is_deceased') %}checked{% endif %}{% elif teacher and teacher.is_deceased %}checked{% endif %}>
+                    Mark as deceased
+                </label>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4 pt-2">
+            <button type="submit" class="inline-flex items-center gap-2 px-10 py-4 rounded-2xl bg-primary text-white hover:bg-primary-dark shadow-2xl shadow-primary/20 transition-all text-xs font-black uppercase tracking-widest">
+                <i class="fas fa-save"></i>
+                {% if teacher %}Save Changes{% else %}Create Teacher{% endif %}
+            </button>
+            <a href="{{ url_for('oldboys_teachers.dashboard') }}" class="px-8 py-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-black uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

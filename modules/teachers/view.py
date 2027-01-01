@@ -1,3 +1,5 @@
+import re
+
 from shopyo.api.module import ModuleHelp
 from flask import render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
@@ -8,6 +10,22 @@ from init import db
 mhelp = ModuleHelp(__file__, __name__)
 teachers_blueprint = mhelp.blueprint
 teachers_blueprint.name = "oldboys_teachers"
+
+
+def _slugify_teacher(name):
+    return re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-") or "teacher"
+
+
+def _unique_teacher_slug(name, exclude_id=None):
+    base = _slugify_teacher(name)
+    slug = base
+    counter = 2
+    while Teacher.query.filter(
+        Teacher.slug == slug, Teacher.id != exclude_id
+    ).first():
+        slug = f"{base}-{counter}"
+        counter += 1
+    return slug
 
 
 @teachers_blueprint.route("/")
@@ -60,7 +78,8 @@ def submit_tribute(slug):
         message=message,
         is_approved=True if (current_user.is_authenticated and current_user.is_admin) else False
     )
-    new_tribute.insert()
+    db.session.add(new_tribute)
+    db.session.commit()
     
     if new_tribute.is_approved:
         flash("Tribute posted successfully!", "success")
@@ -72,11 +91,11 @@ def submit_tribute(slug):
 @login_required
 @admin_required
 def dashboard():
-    # Admin Moderation View
+    # Admin Back Office View
     pending_tributes = Tribute.query.filter_by(is_approved=False).order_by(Tribute.date_posted.desc()).all()
     approved_tributes = Tribute.query.filter_by(is_approved=True).order_by(Tribute.date_posted.desc()).all()
-    teachers = Teacher.query.all()
-    
+    teachers = Teacher.query.order_by(Teacher.name.asc()).all()
+
     context = mhelp.context()
     context.update({
         "pending_tributes": pending_tributes,
@@ -84,6 +103,78 @@ def dashboard():
         "teachers": teachers
     })
     return render_template("{}/dashboard.html".format(mhelp.info["module_name"]), **context)
+
+
+@teachers_blueprint.route("/dashboard/new", methods=["GET", "POST"])
+@login_required
+@admin_required
+def dashboard_new():
+    if request.method == "POST":
+        name = (request.form.get("name") or "").strip()
+        if not name:
+            flash("Teacher name is required.", "danger")
+            return render_template(
+                "teachers/dashboard_form.html",
+                teacher=None,
+                form_data=request.form,
+            )
+
+        teacher = Teacher(
+            name=name,
+            slug=_unique_teacher_slug(name),
+            years_active=(request.form.get("years_active") or "").strip(),
+            subjects=(request.form.get("subjects") or "").strip(),
+            bio=(request.form.get("bio") or "").strip(),
+            photo_url=(request.form.get("photo_url") or "").strip(),
+            legacy_quote=(request.form.get("legacy_quote") or "").strip(),
+            is_deceased=bool(request.form.get("is_deceased")),
+        )
+        db.session.add(teacher)
+        db.session.commit()
+        flash("Teacher created.", "success")
+        return redirect(url_for("oldboys_teachers.dashboard"))
+
+    return render_template("teachers/dashboard_form.html", teacher=None)
+
+
+@teachers_blueprint.route("/dashboard/<int:teacher_id>/edit", methods=["GET", "POST"])
+@login_required
+@admin_required
+def dashboard_edit(teacher_id):
+    teacher = Teacher.query.get_or_404(teacher_id)
+    if request.method == "POST":
+        name = (request.form.get("name") or "").strip()
+        if not name:
+            flash("Teacher name is required.", "danger")
+        else:
+            teacher.name = name
+            teacher.years_active = (request.form.get("years_active") or "").strip()
+            teacher.subjects = (request.form.get("subjects") or "").strip()
+            teacher.bio = (request.form.get("bio") or "").strip()
+            teacher.photo_url = (request.form.get("photo_url") or "").strip()
+            teacher.legacy_quote = (request.form.get("legacy_quote") or "").strip()
+            teacher.is_deceased = bool(request.form.get("is_deceased"))
+            teacher.update()
+            flash("Teacher updated.", "success")
+            return redirect(url_for("oldboys_teachers.dashboard"))
+
+    return render_template(
+        "teachers/dashboard_form.html",
+        teacher=teacher,
+        form_data=request.form if request.method == "POST" else None,
+    )
+
+
+@teachers_blueprint.route("/dashboard/<int:teacher_id>/delete", methods=["POST"])
+@login_required
+@admin_required
+def dashboard_delete(teacher_id):
+    teacher = Teacher.query.get_or_404(teacher_id)
+    db.session.delete(teacher)
+    db.session.commit()
+    flash("Teacher deleted.", "success")
+    return redirect(url_for("oldboys_teachers.dashboard"))
+
 
 @teachers_blueprint.route("/tribute/<int:tribute_id>/approve", methods=["POST"])
 @login_required
@@ -94,6 +185,18 @@ def approve_tribute(tribute_id):
     tribute.update()
     flash("Tribute approved and published.", "success")
     return redirect(url_for('oldboys_teachers.dashboard'))
+
+
+@teachers_blueprint.route("/tribute/<int:tribute_id>/unapprove", methods=["POST"])
+@login_required
+@admin_required
+def unapprove_tribute(tribute_id):
+    tribute = Tribute.query.get_or_404(tribute_id)
+    tribute.is_approved = False
+    tribute.update()
+    flash("Tribute unpublished.", "success")
+    return redirect(url_for('oldboys_teachers.dashboard'))
+
 
 @teachers_blueprint.route("/tribute/<int:tribute_id>/delete", methods=["POST"])
 @login_required

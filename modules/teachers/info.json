@@ -8,5 +8,6 @@
     "fa-icon": "fa fa-store",
     "module_name": "teachers",
     "type": "show",
-    "url_prefix": "/teachers"
+    "url_prefix": "/teachers",
+    "dashboard": "/dashboard"
 }
