@@ -16,7 +16,9 @@
 
         <!-- Event Header -->
         <div class="text-center space-y-6 mb-16">
-            <span class="inline-block px-6 py-2 bg-primary/10 border border-primary/30 text-primary text-[10px] font-black uppercase tracking-[0.4em] font-sans italic">{{ event.event_date.strftime('%d %B %Y') }}</span>
+            <div>
+                <span class="inline-block px-6 py-2 bg-primary/10 border border-primary/30 text-primary text-[10px] font-black uppercase tracking-[0.4em] font-sans italic">{{ event.event_date.strftime('%d %B %Y') }}</span>
+            </div>
             <h1 class="text-5xl md:text-7xl font-black text-secondary uppercase tracking-tight font-heading heading-underline pb-4">{{ event.title }}</h1>
             {% if event.short_description %}
             <p class="text-slate-600 font-amiri text-xl md:text-2xl italic leading-relaxed max-w-3xl mx-auto">{{ event.short_description }}</p>
