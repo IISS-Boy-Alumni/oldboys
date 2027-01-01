@@ -380,9 +380,18 @@ def inject_global_vars(app, global_template_variables):
         from shopyo.api.assets import get_static
         from shopyo_theme.helpers import get_active_front_theme, get_active_back_theme
         
-        APP_NAME = os.environ.get('APP_NAME', 'PythonCMS')
-        def get_setting(env_var):
-            return os.environ.get(env_var)
+        from shopyo_settings.helpers import get_setting as get_db_setting
+
+        def get_setting(key):
+            try:
+                value = get_db_setting(key)
+            except (sqlalchemy.exc.SQLAlchemyError, RuntimeError):
+                value = None
+            if value is None:
+                value = os.environ.get(key)
+            return value
+
+        APP_NAME = get_setting('APP_NAME') or 'PythonCMS'
         
         def get_url_prefix(parts=None, as_str=False):
             from flask import request
