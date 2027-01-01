@@ -38,7 +38,7 @@
                         </td>
                         <td class="px-6 py-4 border border-slate-200 dark:border-slate-700 text-right">
                             <button 
-                                @click="selectedMessage = { name: {{ message.name|tojson }}, email: {{ message.email|tojson }}, content: {{ message.message|tojson }} }; modalOpen = true"
+                                @click='selectedMessage = { name: {{ message.name|tojson }}, email: {{ message.email|tojson }}, content: {{ message.message|tojson }} }; modalOpen = true'
                                 class="inline-flex items-center px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-all font-bold text-xs shadow-sm">
                                 <i class="fas fa-envelope-open-text mr-2"></i>
                                 View Message
